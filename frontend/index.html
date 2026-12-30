@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQLi İnceleme Tezgahı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- Kenar menü -->
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-mark">&gt;_</span>
+      <span class="brand-name">SQLi<br>Tezgahı</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-screen="analiz"><span class="nav-k">01</span> Analiz</button>
+      <button class="nav-item" data-screen="sonuc"><span class="nav-k">02</span> Sonuç</button>
+      <button class="nav-item" data-screen="modeller"><span class="nav-k">03</span> Modeller</button>
+      <button class="nav-item" data-screen="gecmis"><span class="nav-k">04</span> Geçmiş</button>
+    </nav>
+    <div class="rail-foot">
+      <span class="dot" id="modelDot"></span>
+      <span id="modelState">model yükleniyor…</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 01 ANALİZ -->
+    <section class="screen active" id="screen-analiz">
+      <header class="head">
+        <h1>Sorguyu incele</h1>
+        <p>Bir veritabanı sorgusu yaz; yazarken anlık değerlendirilir, tam analiz için incele.</p>
+      </header>
+
+      <div class="console" id="console">
+        <div class="console-bar">
+          <span>query.sql</span>
+          <span class="live" id="liveTag">bekleniyor</span>
+        </div>
+        <textarea id="queryInput" spellcheck="false"
+          placeholder="örn.  SELECT * FROM users WHERE id = 42"></textarea>
+      </div>
+
+      <!-- Sinyal çubuğu (anlık) -->
+      <div class="signal" id="signal">
+        <div class="signal-row">
+          <svg class="alarm" id="alarm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 6 .9 7h-1.8L12 8zm0 9.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>
+          <strong id="signalWord">—</strong>
+          <span class="signal-pct" id="signalPct"></span>
+        </div>
+        <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      </div>
+
+      <button class="btn-primary" id="analyzeBtn">Tam analiz çalıştır</button>
+    </section>
+
+    <!-- 02 SONUÇ -->
+    <section class="screen" id="screen-sonuc">
+      <header class="head"><h1>Analiz sonucu</h1>
+        <p>Son çalıştırılan tam analizin ayrıntısı.</p></header>
+      <div id="sonucEmpty" class="empty">Henüz analiz yok. <b>Analiz</b> ekranından bir sorgu çalıştır.</div>
+      <div id="sonucBox" class="hidden">
+        <div class="verdict" id="verdict">
+          <div class="verdict-label" id="verdictLabel">—</div>
+          <div class="verdict-side">
+            <div class="kv"><span>Model güveni</span><b id="confVal">—</b></div>
+            <div class="kv"><span>Tehlike</span><b id="dangerVal">—</b></div>
+          </div>
+        </div>
+        <div class="meter big"><div class="meter-fill" id="confMeter"></div></div>
+        <div class="panel">
+          <h3>İncelenen sorgu</h3>
+          <pre class="codeblock" id="analyzedQuery"></pre>
+        </div>
+        <div class="panel">
+          <h3>Şüpheli unsurlar</h3>
+          <div class="chips" id="tokenChips"><span class="muted">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 MODELLER -->
+    <section class="screen" id="screen-modeller">
+      <header class="head"><h1>Model performansı</h1>
+        <p>Karşılaştırılan dört algoritma ve seçilen en iyi model.</p></header>
+      <div class="best-banner" id="bestBanner"></div>
+      <div class="panel">
+        <h3>Karşılaştırma</h3>
+        <div class="table-wrap"><table id="metricsTable"></table></div>
+      </div>
+      <div class="panel">
+        <h3>F1 ve ROC-AUC (eksen 0.90'dan başlar)</h3>
+        <div id="chart"></div>
+      </div>
+    </section>
+
+    <!-- 04 GEÇMİŞ -->
+    <section class="screen" id="screen-gecmis">
+      <header class="head"><h1>Analiz geçmişi</h1>
+        <p>Çalıştırılan tüm sorgular. Ara, türe göre süz, tümünü temizle.</p></header>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="sorgularda ara">
+        <div class="seg" id="filterSeg">
+          <button class="seg-btn active" data-f="all">Tümü</button>
+          <button class="seg-btn" data-f="SQLi">SQLi</button>
+          <button class="seg-btn" data-f="Normal">Normal</button>
+        </div>
+        <button class="btn-ghost danger" id="clearBtn">Geçmişi temizle</button>
+      </div>
+      <div class="table-wrap"><table id="historyTable"></table></div>
+      <div id="historyEmpty" class="empty hidden">Kayıt yok.</div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
